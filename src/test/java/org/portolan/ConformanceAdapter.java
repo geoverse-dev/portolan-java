@@ -33,9 +33,12 @@ public final class ConformanceAdapter {
       if (operation == null) throw error("INVALID_REQUEST");
       if (!OPERATIONS.contains(operation)) throw error("UNSUPPORTED_OPERATION");
       if (Set.of("plan_write", "edit_plan", "roundtrip").contains(operation)) {
+        String profileVersion = JsonSupport.text(request, "profile_version");
+        if (profileVersion == null) profileVersion = "1.1";
+        if (!Set.of("1.1", "1.2").contains(profileVersion)) throw error("INVALID_REQUEST");
         JsonNode input = request.get("input");
         if (input == null || !input.isObject() || request.has("uri")) throw error("INVALID_REQUEST");
-        response = Map.of("status", "ok", "result", authoring(operation, input));
+        response = Map.of("status", "ok", "result", authoring(operation, input, profileVersion));
         System.out.println(JsonSupport.MAPPER.writeValueAsString(response));
         return;
       }
@@ -109,7 +112,8 @@ public final class ConformanceAdapter {
     };
   }
 
-  private static Map<String, Object> authoring(String operation, JsonNode input) throws Exception {
+  private static Map<String, Object> authoring(
+      String operation, JsonNode input, String profileVersion) throws Exception {
     JsonNode graphNode = input.has("graph") ? input.get("graph") : input;
     PortolanAuthoring.CatalogGraph graph = PortolanAuthoring.CatalogGraph.fromJson(graphNode);
     if (!"plan_write".equals(operation)) graph = applyChanges(graph, input.get("changes"));
@@ -125,7 +129,7 @@ public final class ConformanceAdapter {
     String prefix = JsonSupport.text(input, "key_prefix");
     PortolanAuthoring.WritePlan plan = new PortolanAuthoring.Planner()
         .plan(graph, prior, prefix == null ? "" : prefix);
-    if ("roundtrip".equals(operation)) return roundtrip(plan);
+    if ("roundtrip".equals(operation)) return roundtrip(plan, profileVersion);
     List<Map<String, Object>> operations = new ArrayList<>();
     for (PortolanAuthoring.Operation planned : plan.operations()) {
       Map<String, Object> value = new LinkedHashMap<>();
@@ -134,7 +138,7 @@ public final class ConformanceAdapter {
       operations.add(value);
     }
     Map<String, Object> result = new LinkedHashMap<>();
-    result.put("profile_version", "1.1"); result.put("spec_version", plan.specVersion());
+    result.put("profile_version", profileVersion); result.put("spec_version", plan.specVersion());
     result.put("operations", operations); return result;
   }
 
@@ -188,7 +192,8 @@ public final class ConformanceAdapter {
     return editor.build();
   }
 
-  private static Map<String, Object> roundtrip(PortolanAuthoring.WritePlan plan) throws Exception {
+  private static Map<String, Object> roundtrip(
+      PortolanAuthoring.WritePlan plan, String profileVersion) throws Exception {
     Path root = Files.createTempDirectory("portolan-java-roundtrip-");
     try {
       for (PortolanAuthoring.Operation operation : plan.operations()) {
@@ -209,7 +214,7 @@ public final class ConformanceAdapter {
         }
       }
       Map<String, Object> result = new LinkedHashMap<>();
-      result.put("profile_version", "1.1"); result.put("documents", documents);
+      result.put("profile_version", profileVersion); result.put("documents", documents);
       if (!documentation.isEmpty()) result.put("documentation", documentation);
       return result;
     } finally {
