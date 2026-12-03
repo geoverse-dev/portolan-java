@@ -6,7 +6,7 @@
 
   <groupId>dev.geoverse.portolan</groupId>
   <artifactId>portolan-java-parquetry</artifactId>
-  <version>1.0.0-RC4-SNAPSHOT</version>
+  <version>1.0.0-RC5-SNAPSHOT</version>
   <name>Portolan Java :: Parquetry STAC reader</name>
   <description>Optional Parquetry-backed STAC reader for portolan-java.</description>
 

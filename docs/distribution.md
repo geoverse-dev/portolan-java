@@ -9,18 +9,18 @@ does not require GitHub credentials from consumers.
 Create a tag from `main`:
 
 ```bash
-git tag v1.0.0-RC4
-git push origin v1.0.0-RC4
+git tag v1.0.0-RC5
+git push origin v1.0.0-RC5
 ```
 
 The release workflow removes the `-SNAPSHOT` suffix for that build. It runs all
 tests and creates these GitHub release assets:
 
 ```text
-portolan-java-1.0.0-RC4.jar
-portolan-java-1.0.0-RC4-sources.jar
-portolan-java-1.0.0-RC4-javadoc.jar
-portolan-java-1.0.0-RC4.pom
+portolan-java-1.0.0-RC5.jar
+portolan-java-1.0.0-RC5-sources.jar
+portolan-java-1.0.0-RC5-javadoc.jar
+portolan-java-1.0.0-RC5.pom
 SHA256SUMS
 ```
 

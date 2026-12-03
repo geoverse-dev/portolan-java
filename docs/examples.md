@@ -19,7 +19,7 @@ GitHub Packages hosts tagged versions. Add its repository and the dependency:
   <dependency>
     <groupId>dev.geoverse.portolan</groupId>
     <artifactId>portolan-java</artifactId>
-    <version>1.0.0-RC4</version>
+    <version>1.0.0-RC5</version>
   </dependency>
 </dependencies>
 ```
