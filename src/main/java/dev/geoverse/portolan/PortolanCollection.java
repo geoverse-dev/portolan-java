@@ -23,6 +23,11 @@ public final class PortolanCollection extends PortolanDocument {
     return List.copyOf(result);
   }
 
+  /** Traverses items while retaining independent branches after linked read failures. */
+  public PortolanTraversalResult<PortolanItem> itemsTolerant() {
+    return PortolanTraversal.itemsTolerant(data, href, reader);
+  }
+
   /** Returns only items referenced by direct {@code item} links. */
   public List<PortolanItem> directItems() {
     List<PortolanItem> result = new ArrayList<>();

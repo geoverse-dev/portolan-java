@@ -100,6 +100,21 @@ public final class PortolanCatalog extends PortolanDocument {
     return List.copyOf(result);
   }
 
+  /** Traverses collections while retaining independent branches after linked read failures. */
+  public PortolanTraversalResult<PortolanCollection> collectionsTolerant() {
+    return PortolanTraversal.collectionsTolerant(data, href, reader);
+  }
+
+  /** Returns items owned by this catalog subtree and stops before child collections. */
+  public List<PortolanItem> items() {
+    return PortolanTraversal.items(data, href, reader);
+  }
+
+  /** Traverses items while retaining independent branches after linked read failures. */
+  public PortolanTraversalResult<PortolanItem> itemsTolerant() {
+    return PortolanTraversal.itemsTolerant(data, href, reader);
+  }
+
   private static void collectCollections(
       ObjectNode data,
       URI href,

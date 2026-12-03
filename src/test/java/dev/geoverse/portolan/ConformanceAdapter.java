@@ -18,7 +18,8 @@ import tools.jackson.databind.node.ObjectNode;
 public final class ConformanceAdapter {
   private static final Set<String> OPERATIONS =
       Set.of("document", "inspect", "children", "collections", "items", "assets", "links",
-          "items_recursive", "validate_metadata", "plan_write", "edit_plan", "roundtrip");
+          "items_recursive", "collections_tolerant", "items_recursive_tolerant",
+          "validate_metadata", "plan_write", "edit_plan", "roundtrip");
 
   private ConformanceAdapter() {}
 
@@ -102,10 +103,20 @@ public final class ConformanceAdapter {
       case "children" -> entries(document.children());
       case "collections" -> entries(
           document instanceof PortolanCatalog catalog ? new ArrayList<>(catalog.collections()) : List.of());
+      case "collections_tolerant" -> traversalResult(
+          document instanceof PortolanCatalog catalog
+              ? catalog.collectionsTolerant()
+              : new PortolanTraversalResult<>(List.of(), List.of()));
       case "items" -> entries(
           document instanceof PortolanCollection collection ? new ArrayList<>(collection.directItems()) : List.of());
       case "items_recursive" -> entries(
-          document instanceof PortolanCollection collection ? new ArrayList<>(collection.items()) : List.of());
+          document instanceof PortolanCatalog catalog ? new ArrayList<>(catalog.items())
+              : document instanceof PortolanCollection collection
+                  ? new ArrayList<>(collection.items()) : List.of());
+      case "items_recursive_tolerant" -> traversalResult(
+          document instanceof PortolanCatalog catalog ? catalog.itemsTolerant()
+              : document instanceof PortolanCollection collection ? collection.itemsTolerant()
+                  : new PortolanTraversalResult<>(List.of(), List.of()));
       case "assets" -> assets(document);
       case "links" -> links(document);
       default -> throw error("UNSUPPORTED_OPERATION");
@@ -241,6 +252,28 @@ public final class ConformanceAdapter {
         .sorted(Comparator.comparing((Map<String, Object> value) -> (String) value.get("id"))
             .thenComparing(value -> (String) value.get("uri"))).toList();
     return Map.of("entries", values);
+  }
+
+  private static Map<String, Object> traversalResult(
+      PortolanTraversalResult<? extends PortolanDocument> traversal) {
+    List<Map<String, Object>> entries = traversal.entries().stream()
+        .map(document -> Map.<String, Object>of(
+            "id", document.id(), "uri", document.href().toString()))
+        .toList();
+    List<Map<String, Object>> diagnostics = traversal.diagnostics().stream()
+        .map(diagnostic -> Map.<String, Object>of(
+            "code", diagnostic.code(),
+            "reference", diagnostic.reference().toString(),
+            "parent_reference", diagnostic.parentReference().toString(),
+            "operation", diagnostic.operation(),
+            "message", diagnostic.message()))
+        .toList();
+    Map<String, Object> result = new LinkedHashMap<>();
+    result.put("profile_version", "1");
+    result.put("entries", entries);
+    result.put("diagnostics", diagnostics);
+    result.put("complete", traversal.complete());
+    return result;
   }
 
   private static Map<String, Object> assets(PortolanDocument document) {

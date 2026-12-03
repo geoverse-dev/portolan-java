@@ -193,6 +193,104 @@ class PortolanCatalogTest {
   }
 
   @Test
+  void tolerantTraversalKeepsIndependentResultsAndDiagnostics() throws Exception {
+    writeJson(
+        tempDir.resolve("catalog.json"),
+        """
+        {"type":"Catalog","id":"root","links":[
+          {"rel":"child","href":"a.json"},
+          {"rel":"child","href":"missing.json"},
+          {"rel":"child","href":"broken.json"},
+          {"rel":"child","href":"nested.json"},
+          {"rel":"alternate","href":"ignored.json"}]}
+        """);
+    writeJson(tempDir.resolve("a.json"),
+        "{\"type\":\"Collection\",\"id\":\"a\",\"links\":[]}");
+    writeJson(tempDir.resolve("broken.json"), "{");
+    writeJson(
+        tempDir.resolve("nested.json"),
+        """
+        {"type":"Catalog","id":"nested","links":[
+          {"rel":"child","href":"catalog.json"},
+          {"rel":"child","href":"ignored.json"}]}
+        """);
+    writeJson(tempDir.resolve("ignored.json"),
+        "{\"type\":\"Feature\",\"id\":\"ignored\",\"links\":[]}");
+
+    PortolanTraversalResult<PortolanCollection> result =
+        PortolanCatalog.open(tempDir).collectionsTolerant();
+
+    assertEquals(List.of("a"), result.entries().stream().map(PortolanCollection::id).toList());
+    assertEquals(List.of("NOT_FOUND", "INVALID_JSON"),
+        result.diagnostics().stream().map(PortolanTraversalDiagnostic::code).toList());
+    assertTrue(result.diagnostics().stream()
+        .allMatch(diagnostic -> "read_child".equals(diagnostic.operation())));
+    assertFalse(result.complete());
+  }
+
+  @Test
+  void tolerantItemTraversalHandlesNestedCatalogsCyclesAndFailures() throws Exception {
+    writeJson(
+        tempDir.resolve("catalog.json"),
+        """
+        {"type":"Catalog","id":"root","links":[
+          {"rel":"item","href":"a.json"},
+          {"rel":"item","href":"missing.json"},
+          {"rel":"child","href":"nested.json"}]}
+        """);
+    writeJson(tempDir.resolve("a.json"),
+        "{\"type\":\"Feature\",\"id\":\"a\",\"links\":[]}");
+    writeJson(
+        tempDir.resolve("nested.json"),
+        """
+        {"type":"Catalog","id":"nested","links":[
+          {"rel":"item","href":"c.json"},
+          {"rel":"child","href":"catalog.json"},
+          {"rel":"child","href":"collection.json"}]}
+        """);
+    writeJson(tempDir.resolve("c.json"),
+        "{\"type\":\"Feature\",\"id\":\"c\",\"links\":[]}");
+    writeJson(tempDir.resolve("collection.json"),
+        "{\"type\":\"Collection\",\"id\":\"stop\",\"links\":[]}");
+
+    PortolanCatalog catalog = PortolanCatalog.open(tempDir);
+    assertThrows(PortolanReadException.class, catalog::items);
+    PortolanTraversalResult<PortolanItem> result = catalog.itemsTolerant();
+
+    assertEquals(List.of("a", "c"), result.entries().stream().map(PortolanItem::id).toList());
+    assertEquals(List.of("read_item"),
+        result.diagnostics().stream().map(PortolanTraversalDiagnostic::operation).toList());
+    assertEquals("Linked document was not found", result.diagnostics().get(0).message());
+
+    PortolanCollection collection = new PortolanCollection(catalog.data(), catalog.href(),
+        uri -> JsonSupport.readObject(uri));
+    assertEquals(List.of("a", "c"),
+        collection.itemsTolerant().entries().stream().map(PortolanItem::id).toList());
+  }
+
+  @Test
+  void tolerantTraversalReportsCompleteAndSanitizesRemoteReferences() {
+    PortolanCatalog empty = new PortolanCatalog(
+        JsonSupport.readObject("{\"type\":\"Catalog\",\"id\":\"empty\",\"links\":[]}"),
+        URI.create("https://example.test/catalog.json"), uri -> JsonSupport.readObject("{}"));
+    assertTrue(empty.collectionsTolerant().complete());
+
+    PortolanCatalog failing = new PortolanCatalog(
+        JsonSupport.readObject("""
+            {"type":"Catalog","id":"root","links":[
+              {"rel":"child","href":"https://user:secret@example.test/x.json?token=x#part"}]}
+            """),
+        URI.create("https://example.test/catalog.json"),
+        uri -> { throw new PortolanReadException(
+            PortolanReadException.Code.READ_ERROR, "unavailable"); });
+
+    PortolanTraversalDiagnostic diagnostic =
+        failing.collectionsTolerant().diagnostics().get(0);
+    assertEquals(URI.create("https://example.test/x.json"), diagnostic.reference());
+    assertEquals("Linked document could not be read", diagnostic.message());
+  }
+
+  @Test
   void documentAccessorsIgnoreInvalidLinksAssetsAndItems() throws Exception {
     writeJson(tempDir.resolve("ignored.json"), "{\"type\":\"Catalog\",\"id\":\"ignored\",\"links\":[]}");
     writeJson(

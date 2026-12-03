@@ -87,6 +87,20 @@ full-catalog conformance, remain the responsibility of
 documented Java strict-reading scope, not an unconditional Portolan compliance certification. See
 [Strict reading](docs/strict-reading.md) for the complete contract.
 
+Recursive discovery remains strict by default: a failed child read fails `collections()` or
+`items()`. Applications that can use partial discovery can request entries and structured
+diagnostics explicitly:
+
+```java
+PortolanTraversalResult<PortolanCollection> result = catalog.collectionsTolerant();
+result.entries().forEach(collection -> System.out.println(collection.id()));
+result.diagnostics().forEach(diagnostic ->
+    System.out.printf("%s %s%n", diagnostic.code(), diagnostic.reference()));
+```
+
+`itemsTolerant()` provides the same behavior for recursive item discovery. Both methods stop at
+cycles, preserve discovery order, and report `complete()` as false when a linked branch was omitted.
+
 ## Conformance checks
 
 Install Java 17 and Maven.

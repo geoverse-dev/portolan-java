@@ -1,4 +1,4 @@
-.PHONY: help setup test coverage check check-conformance check-conformance-all prepare-conformance-adapter check-conformance-read check-conformance-resource-resolution check-conformance-compatibility check-conformance-write check-conformance-metadata build install parquetry-install parquetry-test clean
+.PHONY: help setup test coverage check check-conformance check-conformance-all prepare-conformance-adapter check-conformance-read check-conformance-resource-resolution check-conformance-compatibility check-conformance-write check-conformance-metadata check-conformance-traversal-resilience build install parquetry-install parquetry-test clean
 
 MVN ?= mvn
 CONFORMANCE_REPOSITORY ?= https://github.com/geoverse-dev/portolan-conformance.git
@@ -9,6 +9,7 @@ CONFORMANCE_RESOURCE_REPORT ?= target/portolan-conformance-resource-resolution.j
 CONFORMANCE_COMPATIBILITY_REPORT ?= target/portolan-conformance-compatibility.json
 CONFORMANCE_METADATA_REPORT ?= target/portolan-conformance-metadata.json
 CONFORMANCE_WRITE_REPORT ?= target/portolan-conformance-write.json
+CONFORMANCE_TRAVERSAL_REPORT ?= target/portolan-conformance-traversal-resilience.json
 
 help:
 	@printf '%s\n' 'Targets: setup test coverage check check-conformance build install parquetry-install parquetry-test clean'
@@ -27,7 +28,7 @@ check:
 
 check-conformance: check-conformance-all
 
-check-conformance-all: check-conformance-read check-conformance-resource-resolution check-conformance-compatibility check-conformance-metadata check-conformance-write
+check-conformance-all: check-conformance-read check-conformance-resource-resolution check-conformance-compatibility check-conformance-metadata check-conformance-write check-conformance-traversal-resilience
 
 prepare-conformance-adapter:
 	$(MVN) -q test-compile dependency:build-classpath \
@@ -63,6 +64,12 @@ check-conformance-write: prepare-conformance-adapter
 		--profile write \
 		--adapter '$(CURDIR)/scripts/conformance-adapter' \
 		--report '$(CONFORMANCE_WRITE_REPORT)'
+
+check-conformance-traversal-resilience: prepare-conformance-adapter
+	$(CONFORMANCE) run \
+		--profile traversal-resilience \
+		--adapter '$(CURDIR)/scripts/conformance-adapter' \
+		--report '$(CONFORMANCE_TRAVERSAL_REPORT)'
 
 build:
 	$(MVN) package
