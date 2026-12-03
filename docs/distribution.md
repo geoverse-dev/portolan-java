@@ -9,18 +9,18 @@ does not require GitHub credentials from consumers.
 Create a tag from `main`:
 
 ```bash
-git tag v1.0.0-RC3
-git push origin v1.0.0-RC3
+git tag v1.0.0-RC4
+git push origin v1.0.0-RC4
 ```
 
 The release workflow removes the `-SNAPSHOT` suffix for that build. It runs all
 tests and creates these GitHub release assets:
 
 ```text
-portolan-java-1.0.0-RC3.jar
-portolan-java-1.0.0-RC3-sources.jar
-portolan-java-1.0.0-RC3-javadoc.jar
-portolan-java-1.0.0-RC3.pom
+portolan-java-1.0.0-RC4.jar
+portolan-java-1.0.0-RC4-sources.jar
+portolan-java-1.0.0-RC4-javadoc.jar
+portolan-java-1.0.0-RC4.pom
 SHA256SUMS
 ```
 
@@ -29,7 +29,7 @@ before you create another release.
 
 ## Use GitHub Packages
 
-Each version tag publishes `org.portolan:portolan-java` with the release
+Each version tag publishes `dev.geoverse.portolan:portolan-java` with the release
 version. Set the repository variable `PUBLISH_GITHUB_PACKAGES` to `false` only
 when a release must skip the package repository.
 
@@ -56,11 +56,10 @@ Maven Central needs human-owned publishing credentials and a verified
 namespace. Complete these steps before enabling Central publication:
 
 1. Sign in to the Central Portal with the publishing account.
-2. Register a namespace that the project controls.
-3. Decide whether to keep `org.portolan` or change the Maven `groupId`.
-4. Generate a Central Portal user token.
-5. Generate a GPG key for release signatures.
-6. Add the required credentials to GitHub Actions secrets.
+2. Register and verify the `dev.geoverse.portolan` namespace.
+3. Generate a Central Portal user token.
+4. Generate a GPG key for release signatures.
+5. Add the required credentials to GitHub Actions secrets.
 
 The namespace decision matters because Maven coordinates are a public API.
 Changing the `groupId` after publication creates a different artifact.

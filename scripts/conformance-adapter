@@ -2,7 +2,7 @@
 set -eu
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 classpath_file="$repo_dir/target/conformance-classpath.txt"
-adapter_class="$repo_dir/target/test-classes/org/portolan/ConformanceAdapter.class"
+adapter_class="$repo_dir/target/test-classes/dev/geoverse/portolan/ConformanceAdapter.class"
 needs_build=false
 if [ ! -f "$classpath_file" ] || [ ! -f "$adapter_class" ]; then
   needs_build=true
@@ -15,4 +15,4 @@ if [ "$needs_build" = true ]; then
     -Dmdep.outputFile="$classpath_file" -Dmdep.includeScope=test >&2
 fi
 exec java -cp "$repo_dir/target/test-classes:$repo_dir/target/classes:$(cat "$classpath_file")" \
-  org.portolan.ConformanceAdapter
+  dev.geoverse.portolan.ConformanceAdapter

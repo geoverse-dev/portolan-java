@@ -4,9 +4,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>org.portolan</groupId>
+  <groupId>dev.geoverse.portolan</groupId>
   <artifactId>portolan-java-parquetry</artifactId>
-  <version>1.0.0-RC3-SNAPSHOT</version>
+  <version>1.0.0-RC4-SNAPSHOT</version>
   <name>Portolan Java :: Parquetry STAC reader</name>
   <description>Optional Parquetry-backed STAC reader for portolan-java.</description>
 
@@ -18,7 +18,7 @@
 
   <dependencies>
     <dependency>
-      <groupId>org.portolan</groupId>
+      <groupId>dev.geoverse.portolan</groupId>
       <artifactId>portolan-java</artifactId>
       <version>${project.version}</version>
     </dependency>

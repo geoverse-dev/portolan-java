@@ -35,7 +35,7 @@ make parquetry-test
 ```
 
 The first target installs the required Parquetry modules and the Java 17 Portolan core in the local
-Maven repository. The second builds and tests `org.portolan:portolan-java-parquetry`.
+Maven repository. The second builds and tests `dev.geoverse.portolan:portolan-java-parquetry`.
 The pinned upstream revision currently has an unrelated cloud integration test-compilation mismatch,
 so its bootstrap first packages the `parquetry-io` and `parquetry-core` test fixture JARs with
 `-DskipTests`, then uses `-Dmaven.test.skip=true` for the remaining reactor. This two-stage build
@@ -47,14 +47,14 @@ Add both artifacts to the application (the provider is intentionally not pulled 
 
 ```xml
 <dependency>
-  <groupId>org.portolan</groupId>
+  <groupId>dev.geoverse.portolan</groupId>
   <artifactId>portolan-java</artifactId>
-  <version>1.0.0-RC3</version>
+  <version>1.0.0-RC4</version>
 </dependency>
 <dependency>
-  <groupId>org.portolan</groupId>
+  <groupId>dev.geoverse.portolan</groupId>
   <artifactId>portolan-java-parquetry</artifactId>
-  <version>1.0.0-RC3</version>
+  <version>1.0.0-RC4</version>
 </dependency>
 ```
 

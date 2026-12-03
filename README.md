@@ -49,7 +49,7 @@ PortolanCatalog catalog =
     PortolanCatalog.open(path, StacReaderBackend.PARQUETRY);
 ```
 
-The optional `org.portolan:portolan-java-parquetry` artifact must be present at runtime. It currently
+The optional `dev.geoverse.portolan:portolan-java-parquetry` artifact must be present at runtime. It currently
 requires Java 25 with preview features enabled because that is what the pinned Parquetry version
 requires. Merely using the core does not introduce Parquetry or raise the Java 17 baseline. See
 [Parquetry reader](docs/parquetry-reader.md) for setup, runtime, and compatibility details.
@@ -212,7 +212,7 @@ plugin is one example of a consumer that uses this library.
 A possible initial organization is:
 
 ```text
-org.portolan
+dev.geoverse.portolan
 ├── model
 │   ├── PortolanCatalog
 │   ├── PortolanCollection

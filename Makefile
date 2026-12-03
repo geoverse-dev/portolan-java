@@ -2,7 +2,7 @@
 
 MVN ?= mvn
 CONFORMANCE_REPOSITORY ?= https://github.com/geoverse-dev/portolan-conformance.git
-CONFORMANCE_VERSION ?= v0.4.0
+CONFORMANCE_VERSION ?= v0.7.0
 CONFORMANCE ?= uvx --from 'git+$(CONFORMANCE_REPOSITORY)@$(CONFORMANCE_VERSION)' portolan-conformance
 CONFORMANCE_READ_REPORT ?= target/portolan-conformance-read.json
 CONFORMANCE_RESOURCE_REPORT ?= target/portolan-conformance-resource-resolution.json

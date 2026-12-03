@@ -17,9 +17,9 @@ GitHub Packages hosts tagged versions. Add its repository and the dependency:
 
 <dependencies>
   <dependency>
-    <groupId>org.portolan</groupId>
+    <groupId>dev.geoverse.portolan</groupId>
     <artifactId>portolan-java</artifactId>
-    <version>1.0.0-RC3</version>
+    <version>1.0.0-RC4</version>
   </dependency>
 </dependencies>
 ```
@@ -31,7 +31,7 @@ GitHub Packages requires authentication, including for public packages. See
 
 ```java
 import java.nio.file.Path;
-import org.portolan.PortolanCatalog;
+import dev.geoverse.portolan.PortolanCatalog;
 
 PortolanCatalog catalog = PortolanCatalog.open(Path.of("./catalog"));
 
@@ -54,8 +54,8 @@ catalog.collections().forEach(collection -> {
 
 ```java
 import java.nio.file.Path;
-import org.portolan.PortolanCatalog;
-import org.portolan.PortolanValidator;
+import dev.geoverse.portolan.PortolanCatalog;
+import dev.geoverse.portolan.PortolanValidator;
 
 PortolanCatalog catalog = PortolanCatalog.open(Path.of("./catalog"));
 var result = PortolanValidator.validate(catalog);
@@ -77,8 +77,8 @@ This report groups every collection asset by its declared or inferred format:
 import java.net.URI;
 import java.util.EnumMap;
 import java.util.Map;
-import org.portolan.AssetFormat;
-import org.portolan.PortolanCatalog;
+import dev.geoverse.portolan.AssetFormat;
+import dev.geoverse.portolan.PortolanCatalog;
 
 var catalog = PortolanCatalog.open(URI.create("https://example.com/catalog.json"));
 Map<AssetFormat, Integer> totals = new EnumMap<>(AssetFormat.class);
@@ -101,7 +101,7 @@ GeoParquet, COG, or PMTiles data.
 ```java
 import java.util.List;
 import java.util.Set;
-import org.portolan.PortolanRegistry;
+import dev.geoverse.portolan.PortolanRegistry;
 
 var entries =
     PortolanRegistry.loadRegistryEntries(
@@ -128,9 +128,9 @@ API used for local files:
 ```java
 import java.net.URI;
 import java.util.Set;
-import org.portolan.PortolanCatalog;
-import org.portolan.PortolanRegistry;
-import org.portolan.PortolanValidator;
+import dev.geoverse.portolan.PortolanCatalog;
+import dev.geoverse.portolan.PortolanRegistry;
+import dev.geoverse.portolan.PortolanValidator;
 
 var matches = PortolanRegistry.loadRegistryEntries(
     PortolanRegistry.DEFAULT_REGISTRY_URL,
