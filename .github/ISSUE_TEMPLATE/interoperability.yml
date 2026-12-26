@@ -11,14 +11,14 @@ body:
     id: sdk
     attributes:
       label: SDK and revision
-      placeholder: portolan-java v1.0.0-RC5
+      placeholder: portolan-java v1.0.0-RC6
     validations:
       required: true
   - type: input
     id: conformance
     attributes:
       label: Conformance version or commit
-      placeholder: v0.7.0
+      placeholder: v0.8.0
     validations:
       required: true
   - type: textarea

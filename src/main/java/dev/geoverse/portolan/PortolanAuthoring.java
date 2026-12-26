@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.node.ArrayNode;
@@ -20,6 +21,8 @@ public final class PortolanAuthoring {
   public static final String SPEC_VERSION = "0.3.0";
   public static final String SCHEMA_URI =
       "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json";
+  private static final Pattern MARKDOWN_TITLE =
+      Pattern.compile("(?m)^#{1,6}\\s+\\S");
 
   private PortolanAuthoring() {}
 
@@ -245,7 +248,8 @@ public final class PortolanAuthoring {
       }
       for (Documentation doc : graph.documentation()) {
         ManagedDocument owner = byKey.get(doc.ownerKey());
-        ArrayNode ownerLinks = links(owner.document());
+        ArrayNode ownerLinks = withoutMatchingLink(
+            links(owner.document()), doc.relation(), relative(owner.key(), doc.key()));
         ownerLinks.add(link(doc.relation(), relative(owner.key(), doc.key()), doc.mediaType()));
         owner.document().set("links", ownerLinks);
       }
@@ -293,7 +297,54 @@ public final class PortolanAuthoring {
       if (!Set.of("child", "item").contains(entry.relation())) throw failure("INVALID_REQUEST", "invalid relation");
     }
     validateTopology(byKey);
-    for (Documentation entry : graph.documentation()) if (!byKey.containsKey(entry.ownerKey())) throw failure("MISSING_REQUIRED_METADATA", "owner missing");
+    for (Documentation entry : graph.documentation()) {
+      if (!byKey.containsKey(entry.ownerKey())) {
+        throw failure("MISSING_REQUIRED_METADATA", "owner missing");
+      }
+    }
+    requirePublicationDocumentation(graph);
+  }
+
+  private static void requirePublicationDocumentation(CatalogGraph graph) {
+    Map<String, Map<String, Documentation>> byOwner = new LinkedHashMap<>();
+    for (Documentation entry : graph.documentation()) {
+      byOwner.computeIfAbsent(entry.ownerKey(), ignored -> new LinkedHashMap<>())
+          .put(entry.key(), entry);
+    }
+    for (ManagedDocument owner : graph.documents()) {
+      String type = JsonSupport.text(owner.document(), "type");
+      if (!Set.of("Catalog", "Collection").contains(type)) continue;
+      Path parent = Path.of(owner.key()).getParent();
+      String prefix = parent == null ? "" : parent.toString().replace('\\', '/') + "/";
+      Map<String, Documentation> owned = byOwner.getOrDefault(owner.key(), Map.of());
+      Documentation readme = requiredDocumentation(
+          owned, prefix + "README.md", "describedby", "README.md", owner.key());
+      requiredDocumentation(
+          owned, prefix + "AGENTS.md", "agents", "AGENTS.md", owner.key());
+      if (readme.content().isBlank() || !MARKDOWN_TITLE.matcher(readme.content()).find()) {
+        throw failure(
+            "MISSING_REQUIRED_METADATA",
+            "README.md must be nonempty and contain a Markdown title");
+      }
+    }
+  }
+
+  private static Documentation requiredDocumentation(
+      Map<String, Documentation> owned,
+      String key,
+      String relation,
+      String name,
+      String ownerKey) {
+    Documentation entry = owned.get(key);
+    if (entry == null) {
+      throw failure("MISSING_REQUIRED_METADATA", name + " is required beside " + ownerKey);
+    }
+    if (!relation.equals(entry.relation()) || !"text/markdown".equals(entry.mediaType())) {
+      throw failure(
+          "MISSING_REQUIRED_METADATA",
+          name + " requires rel " + relation + " and type text/markdown");
+    }
+    return entry;
   }
 
   private static void validateTopology(Map<String, ManagedDocument> byKey) {
@@ -358,6 +409,17 @@ public final class PortolanAuthoring {
       }
       if (!managedRelations.contains(relation)) {
         result.add(value);
+      }
+    }
+    return result;
+  }
+
+  private static ArrayNode withoutMatchingLink(ArrayNode source, String relation, String href) {
+    ArrayNode result = JsonSupport.MAPPER.createArrayNode();
+    for (JsonNode value : source) {
+      if (!relation.equals(JsonSupport.text(value, "rel"))
+          || !href.equals(JsonSupport.text(value, "href"))) {
+        result.add(value.deepCopy());
       }
     }
     return result;

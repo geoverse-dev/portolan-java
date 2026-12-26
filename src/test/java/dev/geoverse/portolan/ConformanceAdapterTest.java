@@ -28,15 +28,18 @@ class ConformanceAdapterTest {
     assertEquals("INVALID_REQUEST", response.at("/error/code").asText());
   }
 
-  @Test void negotiatesWriteProfileV12() throws Exception {
+  @Test void negotiatesWriteProfileV13() throws Exception {
     InputStream originalIn = System.in;
     PrintStream originalOut = System.out;
     ByteArrayOutputStream output = new ByteArrayOutputStream();
     String request = """
-        {"protocol_version":"1","profile_version":"1.2","operation":"plan_write","input":{
+        {"protocol_version":"1","profile_version":"1.3","operation":"plan_write","input":{
           "spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{
             "type":"Catalog","stac_version":"1.1.0","id":"demo","title":"Demo",
-            "description":"Demo catalog."}}]}}
+            "description":"Demo catalog."}}],"documentation":[
+              {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\\n"},
+              {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+            ]}}
         """;
     try {
       System.setIn(new ByteArrayInputStream(request.getBytes(StandardCharsets.UTF_8)));
@@ -47,6 +50,6 @@ class ConformanceAdapterTest {
       System.setOut(originalOut);
     }
     var response = JsonSupport.MAPPER.readTree(output.toString(StandardCharsets.UTF_8));
-    assertEquals("1.2", response.at("/result/profile_version").asText());
+    assertEquals("1.3", response.at("/result/profile_version").asText());
   }
 }

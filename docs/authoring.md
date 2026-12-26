@@ -22,5 +22,11 @@ Pass `linkTitle` to `ManagedDocument` when an item has no `properties.title`.
 Use `Editor.setDocumentation()` and `Editor.removeDocumentation()` for files such as
 `README.md` and `AGENTS.md`. These methods use the same copy-on-write graph model.
 
+Write Profile v1.3 treats these files as part of the publication contract.
+Every managed Catalog and Collection must own sibling `README.md` and `AGENTS.md`
+entries. The README entry uses `rel=describedby`. The AGENTS entry uses
+`rel=agents`. Both use `text/markdown`. A README must contain a Markdown heading.
+The planner rejects incomplete documentation before it returns any operations.
+
 Use `rashid` after materialization to validate the complete catalog and its assets.
 SDK preflight checks protect plan construction but do not replace normative validation.

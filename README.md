@@ -114,8 +114,8 @@ make check-conformance
 
 Run one profile with `make check-conformance-read`, `make check-conformance-resource-resolution`,
 `make check-conformance-compatibility`, `make check-conformance-metadata`, or
-`make check-conformance-write`. Use `make check-conformance-all` after updating
-the Conformance pin to a release that contains the write profile.
+`make check-conformance-write`. `make check-conformance-all` also runs the traversal-resilience
+profile. The project pins Portolan Conformance `v0.8.0`.
 
 ## Current scope
 
@@ -249,7 +249,9 @@ The actual package structure should remain deliberately small.
 ## Next steps
 
 The authoring API creates and edits catalog graphs without storage access.
-It implements SDK Write Profile v1.1, including caller-managed README and AGENTS files.
+It implements SDK Write Profile v1.3. The planner requires caller-managed
+`README.md` and `AGENTS.md` files beside every catalog and collection.
+It also requires their canonical relations and `text/markdown` media type.
 Deletion planning requires explicit previously managed metadata keys.
 Storage materialization remains application-owned.
 

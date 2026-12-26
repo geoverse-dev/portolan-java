@@ -20,24 +20,28 @@ class PortolanAuthoringTest {
           {"key":"roads/collection.json","parent_key":"catalog.json","document":{"type":"Collection","stac_version":"1.1.0","id":"roads","title":"Roads","description":"Roads","license":"CC-BY-4.0","extent":{}}},
           {"key":"roads/item.json","parent_key":"roads/collection.json","relation":"item","link_title":"Road 1","document":{"type":"Feature","stac_version":"1.1.0","id":"road-1","collection":"roads","properties":{},"geometry":null}}
         ],"documentation":[
-          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\\n"}
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"},
+          {"owner_key":"roads/collection.json","key":"roads/README.md","rel":"describedby","content":"# Roads\\n"},
+          {"owner_key":"roads/collection.json","key":"roads/AGENTS.md","rel":"agents","content":"# Road agents\\n"}
         ]}
         """);
 
     PortolanAuthoring.WritePlan plan =
         new PortolanAuthoring.Planner().plan(graph, List.of("old.json"), "export");
 
-    assertEquals(List.of("export/README.md", "export/catalog.json",
+    assertEquals(List.of("export/AGENTS.md", "export/README.md", "export/catalog.json",
+        "export/roads/AGENTS.md", "export/roads/README.md",
         "export/roads/collection.json", "export/roads/item.json", "old.json"),
         plan.operations().stream().map(PortolanAuthoring.Operation::key).toList());
-    assertEquals("delete", plan.operations().get(4).kind());
-    String root = text(plan.operations().get(1));
+    assertEquals("delete", plan.operations().get(7).kind());
+    String root = text(plan.operations().get(2));
     assertTrue(root.contains("roads/collection.json"));
     assertTrue(root.contains("\"rel\":\"root\""));
     assertTrue(root.contains("\"title\":\"Roads\""));
-    assertTrue(text(plan.operations().get(2)).contains("\"type\":\"application/geo+json\""));
-    assertTrue(text(plan.operations().get(2)).contains("\"title\":\"Road 1\""));
-    assertArrayEquals("# Demo\n".getBytes(StandardCharsets.UTF_8), plan.operations().get(0).content());
+    assertTrue(text(plan.operations().get(5)).contains("\"type\":\"application/geo+json\""));
+    assertTrue(text(plan.operations().get(5)).contains("\"title\":\"Road 1\""));
+    assertArrayEquals("# Demo\n".getBytes(StandardCharsets.UTF_8), plan.operations().get(1).content());
     assertArrayEquals(plan.operations().get(0).content(), plan.operations().get(0).content());
   }
 
@@ -103,15 +107,23 @@ class PortolanAuthoringTest {
           {"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"demo","title":"Demo","description":"Catalog"}},
           {"key":"roads/collection.json","parent_key":"catalog.json","document":{"type":"Collection","stac_version":"1.1.0","id":"roads","title":"Roads","description":"Roads"}},
           {"key":"roads/item.json","parent_key":"roads/collection.json","relation":"item","document":{"type":"Feature","stac_version":"1.1.0","id":"road-1","collection":"roads","properties":{"title":"Road 1"}}}
+        ],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"},
+          {"owner_key":"roads/collection.json","key":"roads/README.md","rel":"describedby","content":"# Roads\\n"},
+          {"owner_key":"roads/collection.json","key":"roads/AGENTS.md","rel":"agents","content":"# Road agents\\n"}
         ]}
         """);
-    String collection = text(new PortolanAuthoring.Planner().plan(titled).operations().get(1));
+    String collection = text(new PortolanAuthoring.Planner().plan(titled).operations().get(5));
     assertTrue(collection.contains("\"title\":\"Road 1\""));
 
     PortolanAuthoring.CatalogGraph untitled = graph("""
         {"spec_version":"0.3.0","documents":[
           {"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"demo","title":"Demo","description":"Catalog"}},
           {"key":"item.json","parent_key":"catalog.json","relation":"item","document":{"type":"Feature","stac_version":"1.1.0","id":"item","collection":"roads","properties":{}}}
+        ],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
         ]}
         """);
     assertCode("MISSING_REQUIRED_METADATA", () -> new PortolanAuthoring.Planner().plan(untitled));
@@ -123,12 +135,15 @@ class PortolanAuthoringTest {
           "type":"Catalog","stac_version":"1.1.0","id":"demo","title":"Córdoba","description":"Catalog",
           "x-values":{"null":null,"boolean":true,"integer":1,"decimal":1.5},
           "links":[{"rel":"describedby","href":"README.md"},{"rel":"describedby","href":"README.md"}]
-        }}]}
+        }}],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+        ]}
         """);
     PortolanAuthoring.WritePlan first = new PortolanAuthoring.Planner().plan(graph);
     PortolanAuthoring.WritePlan second = new PortolanAuthoring.Planner().plan(graph);
-    assertEquals(text(first.operations().get(0)), text(second.operations().get(0)));
-    assertEquals(1, occurrences(text(first.operations().get(0)), "describedby"));
+    assertEquals(text(first.operations().get(2)), text(second.operations().get(2)));
+    assertEquals(1, occurrences(text(first.operations().get(2)), "describedby"));
     assertEquals(2, graph.documents().get(0).document().get("links").size());
   }
 
@@ -157,17 +172,20 @@ class PortolanAuthoringTest {
             {"rel":"root","href":"stale-root.json"},
             {"rel":"alternate","href":"https://example.test/catalog.json","x-vendor":true}
           ]
-        }}]}
+        }}],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+        ]}
         """);
 
     JsonNode written = JsonSupport.MAPPER.readTree(
-        text(new PortolanAuthoring.Planner().plan(graph).operations().get(0)));
-    assertEquals("https://example.test/catalog.json", written.at("/links/0/href").asText());
-    assertEquals("catalog.json", written.at("/links/1/href").asText());
-    assertEquals("root", written.at("/links/1/rel").asText());
-    assertEquals("catalog.json", written.at("/links/2/href").asText());
-    assertEquals("self", written.at("/links/2/rel").asText());
-    assertTrue(written.at("/links/0/x-vendor").asBoolean());
+        text(new PortolanAuthoring.Planner().plan(graph).operations().get(2)));
+    assertEquals("https://example.test/catalog.json", written.at("/links/1/href").asText());
+    assertEquals("catalog.json", written.at("/links/3/href").asText());
+    assertEquals("root", written.at("/links/3/rel").asText());
+    assertEquals("catalog.json", written.at("/links/4/href").asText());
+    assertEquals("self", written.at("/links/4/rel").asText());
+    assertTrue(written.at("/links/1/x-vendor").asBoolean());
   }
 
   @Test void graphParserRejectsMalformedEnvelopes() {
@@ -178,6 +196,40 @@ class PortolanAuthoringTest {
     assertCode("INVALID_REQUEST", () -> graph("""
         {"spec_version":"0.3.0","documents":[],"documentation":[{"owner_key":"x"}]}
         """));
+  }
+
+  @Test void publicationPreflightRequiresDocumentationForCatalogsAndCollections() {
+    assertCode("MISSING_REQUIRED_METADATA", () ->
+        new PortolanAuthoring.Planner().plan(validRoot()));
+
+    assertCode("MISSING_REQUIRED_METADATA", () -> new PortolanAuthoring.Planner().plan(graph("""
+        {"spec_version":"0.3.0","documents":[
+          {"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"root","title":"Root","description":"Root"}},
+          {"key":"roads/collection.json","parent_key":"catalog.json","document":{"type":"Collection","stac_version":"1.1.0","id":"roads","title":"Roads","description":"Roads"}}
+        ],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Root\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+        ]}
+        """)));
+  }
+
+  @Test void publicationPreflightRequiresCanonicalLinksAndMarkdownTitle() {
+    assertCode("MISSING_REQUIRED_METADATA", () -> new PortolanAuthoring.Planner().plan(graph("""
+        {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{
+          "type":"Catalog","stac_version":"1.1.0","id":"root","title":"Root","description":"Root"
+        }}],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"alternate","content":"# Root\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+        ]}
+        """)));
+    assertCode("MISSING_REQUIRED_METADATA", () -> new PortolanAuthoring.Planner().plan(graph("""
+        {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{
+          "type":"Catalog","stac_version":"1.1.0","id":"root","title":"Root","description":"Root"
+        }}],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"No title\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+        ]}
+        """)));
   }
 
   @Test void preflightRejectsUnsupportedInvalidAndIncompleteGraphs() {
@@ -198,14 +250,20 @@ class PortolanAuthoringTest {
   }
 
   @Test void rejectsBrokenOwnershipRelationsLinksAndPlannerArguments() {
-    PortolanAuthoring.CatalogGraph root = validRoot();
+    PortolanAuthoring.CatalogGraph root = documentedRoot();
     assertCode("INVALID_OUTPUT_PATH", () -> new PortolanAuthoring.Planner().plan(root, List.of(), "../x"));
     assertCode("INVALID_OUTPUT_PATH", () -> new PortolanAuthoring.Planner().plan(root, List.of("../x"), ""));
     assertCode("WRITE_ERROR", () -> new PortolanAuthoring.Planner().plan(graph("""
-        {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"x","title":"X","description":"X","links":{}}}]}
+        {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"x","title":"X","description":"X","links":{}}}],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# X\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+        ]}
         """)));
     assertCode("WRITE_ERROR", () -> new PortolanAuthoring.Planner().plan(graph("""
-        {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"x","title":"X","description":"X","links":[{"rel":"child","href":7}]}}]}
+        {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"x","title":"X","description":"X","links":[{"rel":"child","href":7}]}}],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# X\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+        ]}
         """)));
     assertCode("MISSING_REQUIRED_METADATA", () -> new PortolanAuthoring.Planner().plan(graph("""
         {"spec_version":"0.3.0","documents":[
@@ -240,7 +298,7 @@ class PortolanAuthoringTest {
         {"spec_version":"0.3.0","documents":[{"document":{}}]}
         """));
     assertCode("INVALID_OUTPUT_PATH", () -> new PortolanAuthoring.Planner().plan(
-        validRoot(), List.of("bad\\key"), ""));
+        documentedRoot(), List.of("bad\\key"), ""));
     assertCode("INVALID_REQUEST", () -> new PortolanAuthoring.Planner().plan(graph("""
         {"spec_version":"0.3.0","documents":[
           {"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"x","title":"X","description":"X"}},
@@ -251,7 +309,10 @@ class PortolanAuthoringTest {
         {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{"type":"Unknown","stac_version":"1.1.0","id":"x","title":"X","description":"X"}}]}
         """)));
     assertCode("WRITE_ERROR", () -> new PortolanAuthoring.Planner().plan(graph("""
-        {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"x","title":"X","description":"X","links":[7]}}]}
+        {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"x","title":"X","description":"X","links":[7]}}],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# X\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+        ]}
         """)));
   }
 
@@ -260,6 +321,17 @@ class PortolanAuthoringTest {
         {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{
           "type":"Catalog","stac_version":"1.1.0","id":"demo","title":"Demo","description":"Catalog"
         }}]}
+        """);
+  }
+
+  private static PortolanAuthoring.CatalogGraph documentedRoot() {
+    return graph("""
+        {"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{
+          "type":"Catalog","stac_version":"1.1.0","id":"demo","title":"Demo","description":"Catalog"
+        }}],"documentation":[
+          {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\\n"},
+          {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\\n"}
+        ]}
         """);
   }
 

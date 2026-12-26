@@ -36,7 +36,9 @@ public final class ConformanceAdapter {
       if (Set.of("plan_write", "edit_plan", "roundtrip").contains(operation)) {
         String profileVersion = JsonSupport.text(request, "profile_version");
         if (profileVersion == null) profileVersion = "1.1";
-        if (!Set.of("1.1", "1.2").contains(profileVersion)) throw error("INVALID_REQUEST");
+        if (!Set.of("1.1", "1.2", "1.3").contains(profileVersion)) {
+          throw error("INVALID_REQUEST");
+        }
         JsonNode input = request.get("input");
         if (input == null || !input.isObject() || request.has("uri")) throw error("INVALID_REQUEST");
         response = Map.of("status", "ok", "result", authoring(operation, input, profileVersion));
