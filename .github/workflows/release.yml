@@ -52,6 +52,13 @@ jobs:
       - name: Run conformance profiles
         run: make check-conformance-all CONFORMANCE=portolan-conformance
 
+      - name: Publish to GitHub Packages
+        if: vars.PUBLISH_GITHUB_PACKAGES != 'false'
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: mvn --batch-mode --no-transfer-progress -Prelease deploy
+
       - name: Stage release metadata
         shell: bash
         run: |
@@ -63,13 +70,6 @@ jobs:
             "portolan-java-${RELEASE_VERSION}-javadoc.jar" \
             "portolan-java-${RELEASE_VERSION}.pom" \
             > SHA256SUMS
-
-      - name: Publish to GitHub Packages
-        if: vars.PUBLISH_GITHUB_PACKAGES != 'false'
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: mvn --batch-mode --no-transfer-progress -Prelease deploy
 
       - name: Create GitHub release
         env:
