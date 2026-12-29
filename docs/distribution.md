@@ -9,23 +9,25 @@ does not require GitHub credentials from consumers.
 Create a tag from `main`:
 
 ```bash
-git tag v1.0.0-RC6
-git push origin v1.0.0-RC6
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-The release workflow removes the `-SNAPSHOT` suffix for that build. It runs all
-tests and creates these GitHub release assets:
+The release workflow accepts a matching project version, removing a
+`-SNAPSHOT` suffix when present. It runs tests and all conformance profiles,
+then creates these GitHub release assets:
 
 ```text
-portolan-java-1.0.0-RC6.jar
-portolan-java-1.0.0-RC6-sources.jar
-portolan-java-1.0.0-RC6-javadoc.jar
-portolan-java-1.0.0-RC6.pom
+portolan-java-1.0.0.jar
+portolan-java-1.0.0-sources.jar
+portolan-java-1.0.0-javadoc.jar
+portolan-java-1.0.0.pom
 SHA256SUMS
 ```
 
-The base version in `pom.xml` must match the tag. Set it to the next snapshot
-before you create another release.
+The base version in `pom.xml` must match the tag. Keep the optional
+`parquetry-reader/pom.xml` version aligned with the core version. Stable tags
+create stable GitHub releases. Tags with an RC suffix create prereleases.
 
 ## Use GitHub Packages
 

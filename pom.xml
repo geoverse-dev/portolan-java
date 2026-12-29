@@ -5,7 +5,7 @@
 
   <groupId>dev.geoverse.portolan</groupId>
   <artifactId>portolan-java</artifactId>
-  <version>1.0.0-RC6-SNAPSHOT</version>
+  <version>1.0.0</version>
   <name>Portolan Java</name>
   <description>A lightweight Java implementation of the Portolan specification.</description>
   <url>https://github.com/geoverse-dev/portolan-java</url>
